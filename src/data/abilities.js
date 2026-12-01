@@ -4,7 +4,7 @@ export const ABILITIES = [
   {
     id: 'fire',
     name: 'Fire Strike',
-    icon: '🔥',
+    icon: 'flame',
     color: '#fb923c',
     hotkey: '1',
     desc: 'Hurl a blast of living flame at the boss.',
@@ -20,7 +20,7 @@ export const ABILITIES = [
   {
     id: 'lightning',
     name: 'Lightning Bolt',
-    icon: '⚡',
+    icon: 'bolt',
     color: '#7dd3fc',
     hotkey: '2',
     desc: 'Call down five chained bolts from the storm.',
@@ -37,7 +37,7 @@ export const ABILITIES = [
   {
     id: 'meteor',
     name: 'Meteor',
-    icon: '☄️',
+    icon: 'meteor',
     color: '#f43f5e',
     hotkey: '3',
     desc: 'Tear a burning meteor from the heavens. Devastating.',
