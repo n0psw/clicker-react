@@ -1,0 +1,223 @@
+:root {
+  --bg: #07040d;
+  --panel: rgba(21, 11, 36, 0.86);
+  --panel-solid: #150b24;
+  --panel-2: #1d1131;
+  --border: rgba(167, 139, 250, 0.22);
+  --border-strong: rgba(167, 139, 250, 0.45);
+  --purple: #8b5cf6;
+  --purple-2: #a78bfa;
+  --red: #ef4444;
+  --red-2: #ff4d6d;
+  --gold: #fbbf24;
+  --gold-2: #f59e0b;
+  --text: #f3ecff;
+  --muted: #a89cc6;
+  --font-title: 'Cinzel', 'Trajan Pro', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Rajdhani', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --radius: 18px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--text);
+  background:
+    radial-gradient(1200px 720px at 50% -12%, #2e1456 0%, transparent 62%),
+    radial-gradient(900px 640px at 105% 105%, #3d0b1f 0%, transparent 58%),
+    radial-gradient(700px 500px at -10% 90%, #1b0f3c 0%, transparent 60%), var(--bg);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.35);
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(167, 139, 250, 0.6);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  min-height: 46px;
+  padding: 10px 22px;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(180deg, rgba(139, 92, 246, 0.25), rgba(139, 92, 246, 0.1));
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: transform 0.12s, box-shadow 0.2s, filter 0.2s;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 0 22px rgba(139, 92, 246, 0.45);
+}
+.btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+.btn-gold {
+  color: #2b1500;
+  border-color: #fde68a;
+  background: linear-gradient(180deg, #fde68a 0%, #fbbf24 45%, #d97706 100%);
+  box-shadow: 0 0 26px rgba(251, 191, 36, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-gold:hover {
+  box-shadow: 0 0 38px rgba(251, 191, 36, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.btn-danger {
+  color: #fecaca;
+  border-color: rgba(239, 68, 68, 0.6);
+  background: rgba(239, 68, 68, 0.12);
+}
+.btn-danger:hover {
+  box-shadow: 0 0 22px rgba(239, 68, 68, 0.5);
+}
+.btn-danger.solid {
+  color: #fff;
+  background: linear-gradient(180deg, #ef4444, #991b1b);
+}
+.btn.wide {
+  width: 100%;
+}
+
+.icon-btn {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(139, 92, 246, 0.12);
+  color: var(--purple-2);
+  transition: all 0.15s;
+}
+.icon-btn:hover {
+  color: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
+  transform: translateY(-1px);
+}
+.icon-btn.small {
+  width: 38px;
+  height: 38px;
+}
+
+.coin-icon {
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.6));
+  flex: none;
+}
+
+/* ---------- ambient embers ---------- */
+.embers {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.embers i {
+  position: absolute;
+  bottom: -12px;
+  border-radius: 50%;
+  opacity: 0;
+  animation: emberRise linear infinite;
+}
+.ember-gold {
+  background: #fbbf24;
+  box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.8);
+}
+.ember-red {
+  background: #ff4d6d;
+  box-shadow: 0 0 10px 2px rgba(255, 77, 109, 0.8);
+}
+.ember-purple {
+  background: #a78bfa;
+  box-shadow: 0 0 10px 2px rgba(167, 139, 250, 0.8);
+}
+@keyframes emberRise {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(var(--drift), -108vh) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .embers i,
+  .boss-bob,
+  .arena-rays,
+  .fx-float,
+  .fx-float-sm,
+  .fx-squish,
+  .fx-pulse,
+  .fx-twinkle,
+  .fx-flicker,
+  .fx-sway,
+  .fx-wing-l,
+  .fx-spin,
+  .fx-ring {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,680 @@
+/* ================= ARENA ================= */
+.arena {
+  --bg-top: #2a1740;
+  --bg-bottom: #07040d;
+  --glow: #a78bfa;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: clamp(460px, calc(100dvh - 262px), 760px);
+  padding: 16px 18px 14px;
+  border-radius: 24px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom) 85%);
+  border: 1px solid color-mix(in srgb, var(--glow) 45%, transparent);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.65),
+    0 0 46px color-mix(in srgb, var(--glow) 22%, transparent),
+    inset 0 0 90px rgba(0, 0, 0, 0.65);
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  transition: background 0.6s, border-color 0.6s, box-shadow 0.6s;
+}
+.arena > * {
+  position: relative;
+}
+
+.arena-bg,
+.arena-rays,
+.arena-floor {
+  position: absolute !important;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.arena-bg {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 58%, color-mix(in srgb, var(--glow) 30%, transparent), transparent 70%),
+    radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.7), transparent 60%);
+}
+.arena-rays {
+  background: repeating-conic-gradient(from 0deg at 50% 62%, color-mix(in srgb, var(--glow) 12%, transparent) 0deg 6deg, transparent 6deg 24deg);
+  mask-image: radial-gradient(ellipse at 50% 62%, #000 0%, transparent 68%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 62%, #000 0%, transparent 68%);
+  animation: raysSpin 60s linear infinite;
+  opacity: 0.8;
+}
+@keyframes raysSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.arena-floor {
+  top: auto;
+  height: 28%;
+  background: radial-gradient(ellipse 60% 70% at 50% 100%, color-mix(in srgb, var(--glow) 28%, transparent), transparent 70%);
+}
+.arena.is-final .arena-rays {
+  opacity: 1;
+  animation-duration: 28s;
+}
+.arena.is-endless {
+  border-style: double;
+  border-width: 3px;
+}
+
+/* ---------- boss nameplate ---------- */
+.boss-plate {
+  text-align: center;
+  z-index: 3;
+  pointer-events: none;
+  max-width: 100%;
+}
+.boss-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+}
+.boss-level em {
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: linear-gradient(90deg, var(--purple), #c026d3);
+  box-shadow: 0 0 12px rgba(192, 38, 211, 0.6);
+}
+.boss-level .final-tag {
+  background: linear-gradient(90deg, #b91c1c, #ef4444);
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.7);
+  animation: finalPulse 1.4s ease-in-out infinite;
+}
+@keyframes finalPulse {
+  50% {
+    filter: brightness(1.5);
+  }
+}
+.boss-name {
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: clamp(22px, 3.2vw, 36px);
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 24px var(--glow), 0 0 4px var(--glow);
+}
+.boss-title {
+  margin-top: 2px;
+  font-size: 15px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: color-mix(in srgb, var(--glow) 60%, #fff);
+  opacity: 0.85;
+}
+
+/* ---------- HP bar ---------- */
+.boss-hp {
+  width: min(92%, 620px);
+  margin-top: 10px;
+  z-index: 3;
+  pointer-events: none;
+}
+.hpbar-track {
+  position: relative;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--hp-color) 40%, transparent), inset 0 2px 8px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+.hpbar-fill,
+.hpbar-ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  border-radius: 8px;
+}
+.hpbar-fill {
+  background: linear-gradient(180deg, #ff6b81 0%, #e11d48 55%, #9f1239 100%);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.8);
+  transition: width 0.12s ease-out;
+  animation: hpIn 0.9s ease-out;
+}
+.hpbar-ghost {
+  background: linear-gradient(180deg, #fff, #fbbf24);
+  opacity: 0.85;
+  transition: width 0.9s cubic-bezier(0.3, 0, 0.2, 1) 0.28s;
+  animation: hpIn 0.9s ease-out;
+}
+.hpbar-gloss {
+  position: absolute;
+  inset: 0 0 50% 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  border-radius: 8px 8px 0 0;
+}
+.hpbar.low .hpbar-fill {
+  animation: lowHp 0.7s ease-in-out infinite;
+}
+@keyframes hpIn {
+  from {
+    width: 0;
+  }
+}
+@keyframes lowHp {
+  50% {
+    filter: brightness(1.5);
+    box-shadow: 0 0 24px rgba(244, 63, 94, 1);
+  }
+}
+.hpbar-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+}
+.hpbar-text span {
+  opacity: 0.7;
+  font-size: 14px;
+  margin-left: 6px;
+}
+.hpbar-text {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ---------- boss sprite ---------- */
+.boss-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.boss-slot {
+  position: relative;
+  height: min(100%, 460px);
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+}
+.boss-hit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform, filter;
+}
+.boss-aura {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 45%, transparent), transparent 66%);
+  animation: auraPulse 3.4s ease-in-out infinite;
+}
+@keyframes auraPulse {
+  50% {
+    transform: scale(1.1);
+    opacity: 0.65;
+  }
+}
+.boss-art {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.boss-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.6));
+}
+.boss-bob {
+  animation: bossBob 3.4s ease-in-out infinite;
+}
+@keyframes bossBob {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.012);
+  }
+}
+
+.boss-slot.enter {
+  animation: bossEnter 0.9s cubic-bezier(0.2, 1.1, 0.3, 1) both;
+}
+@keyframes bossEnter {
+  0% {
+    transform: translateY(-140px) scale(0.3);
+    opacity: 0;
+    filter: blur(16px) brightness(3);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(16px) scale(1.1);
+    filter: blur(0) brightness(1.6);
+  }
+  78% {
+    transform: translateY(-4px) scale(0.98);
+    filter: brightness(1.1);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+.boss-slot.dying {
+  animation: bossDie 1.15s cubic-bezier(0.5, 0, 0.9, 0.5) forwards;
+}
+@keyframes bossDie {
+  0% {
+    filter: brightness(3) saturate(0.2);
+  }
+  10% {
+    transform: translate(-8px, 2px) scale(1.04) rotate(-1.5deg);
+  }
+  20% {
+    transform: translate(8px, -2px) scale(1.06) rotate(1.5deg);
+  }
+  30% {
+    transform: translate(-6px, 2px) scale(1.07) rotate(-1deg);
+    filter: brightness(2.2) saturate(0.1);
+  }
+  55% {
+    transform: translate(0, 0) scale(1.12);
+    filter: brightness(3.5) saturate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-30px) scale(1.6);
+    filter: brightness(5) blur(16px) saturate(0);
+    opacity: 0;
+  }
+}
+
+/* ---------- boss art idle animations (used inside the SVGs) ---------- */
+.fx-float {
+  animation: fxFloat 3.4s ease-in-out infinite;
+}
+.fx-float-sm {
+  animation: fxFloat 4.2s ease-in-out infinite;
+  --fy: -5px;
+}
+@keyframes fxFloat {
+  50% {
+    transform: translateY(var(--fy, -9px));
+  }
+}
+.fx-squish {
+  transform-origin: 150px 272px;
+  animation: fxSquish 2.4s ease-in-out infinite;
+}
+@keyframes fxSquish {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.035, 0.955);
+  }
+}
+.fx-pulse {
+  animation: fxPulse 1.5s ease-in-out infinite;
+}
+@keyframes fxPulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+.fx-twinkle {
+  animation: fxTwinkle 2.6s ease-in-out infinite;
+}
+@keyframes fxTwinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+.fx-flicker {
+  animation: fxFlicker 0.9s ease-in-out infinite alternate;
+}
+@keyframes fxFlicker {
+  from {
+    transform: scale(1, 1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(1.04, 1.08);
+    opacity: 1;
+  }
+}
+.fx-sway {
+  transform-origin: 150px 150px;
+  animation: fxSway 4s ease-in-out infinite;
+}
+@keyframes fxSway {
+  50% {
+    transform: rotate(2.5deg) scale(1.02);
+  }
+}
+.fx-wing-l {
+  transform-origin: 112px 158px;
+  animation: fxWing 3.2s ease-in-out infinite;
+}
+@keyframes fxWing {
+  50% {
+    transform: rotate(-5deg) scale(1.02);
+  }
+}
+.fx-spin {
+  animation: fxSpin 40s linear infinite;
+}
+@keyframes fxSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.fx-ring {
+  animation: fxDash 4s linear infinite;
+}
+@keyframes fxDash {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+/* ---------- combo ---------- */
+.combo {
+  --tc: #fff;
+  position: absolute !important;
+  right: 16px;
+  top: 38%;
+  z-index: 6;
+  text-align: right;
+  pointer-events: none;
+  color: var(--tc);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.9), 0 0 18px var(--tc);
+}
+.combo.tier-1 {
+  --tc: #fde047;
+}
+.combo.tier-2 {
+  --tc: #fb923c;
+}
+.combo.tier-3 {
+  --tc: #fb7185;
+}
+.combo.tier-4 {
+  --tc: #e879f9;
+}
+.combo-label {
+  font-size: 13px;
+  letter-spacing: 0.4em;
+  opacity: 0.85;
+}
+.combo-count {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1;
+  animation: comboPop 0.18s ease-out;
+}
+@keyframes comboPop {
+  0% {
+    transform: scale(1.4) rotate(-4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.combo-bonus {
+  font-size: 16px;
+  letter-spacing: 0.1em;
+}
+.combo-tier {
+  margin-top: 2px;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 0.12em;
+  animation: tierShake 0.5s ease-in-out infinite alternate;
+}
+@keyframes tierShake {
+  from {
+    transform: rotate(-3deg) scale(1);
+  }
+  to {
+    transform: rotate(3deg) scale(1.08);
+  }
+}
+.combo-bar {
+  margin: 6px 0 0 auto;
+  width: 110px;
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+.combo-bar i {
+  display: block;
+  height: 100%;
+  background: var(--tc);
+  box-shadow: 0 0 10px var(--tc);
+  transition: width 0.1s linear;
+}
+
+/* ---------- footer chips ---------- */
+.arena-stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  z-index: 3;
+  pointer-events: none;
+}
+.chip {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background: rgba(8, 3, 16, 0.72);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(6px);
+}
+.chip-ic {
+  font-size: 16px;
+  align-self: center;
+}
+.chip b {
+  font-size: 21px;
+  color: #fff;
+}
+.chip small {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.tap-hint {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  bottom: 62px;
+  text-align: center;
+  z-index: 4;
+  pointer-events: none;
+  font-size: 15px;
+  letter-spacing: 0.22em;
+  color: #fde68a;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.8);
+  animation: hintPulse 1.6s ease-in-out infinite;
+}
+@keyframes hintPulse {
+  50% {
+    opacity: 0.4;
+    transform: translateY(-4px);
+  }
+}
+
+/* ---------- ability bar ---------- */
+.ability-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.skill {
+  --c: #a78bfa;
+  --p: 100;
+  position: relative;
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 18px;
+  border: 2px solid color-mix(in srgb, var(--c) 50%, #000);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 22%, #0d0618), #0b0614);
+  overflow: hidden;
+  transition: transform 0.12s, box-shadow 0.25s, border-color 0.25s;
+}
+.skill-icon {
+  font-size: 36px;
+  line-height: 1;
+  filter: drop-shadow(0 0 10px var(--c));
+  z-index: 1;
+}
+.skill-name {
+  z-index: 1;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--c) 40%, #fff);
+}
+.skill-key {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+.skill-cd {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: conic-gradient(from 0deg, rgba(4, 1, 10, 0.82) calc(var(--p) * 1%), transparent 0);
+  pointer-events: none;
+}
+.skill-time {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  font-weight: 700;
+  text-shadow: 0 2px 6px #000, 0 0 12px #000;
+  pointer-events: none;
+}
+.skill.ready {
+  border-color: var(--c);
+  animation: skillReady 1.6s ease-in-out infinite;
+}
+.skill.ready:hover {
+  transform: translateY(-3px);
+}
+.skill.ready:active {
+  transform: scale(0.96);
+}
+.skill.locked {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+@keyframes skillReady {
+  0%,
+  100% {
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 30px color-mix(in srgb, var(--c) 85%, transparent), inset 0 0 16px color-mix(in srgb, var(--c) 35%, transparent);
+  }
+}
+
+/* ---------- responsive arena ---------- */
+@media (max-width: 1020px) {
+  .arena {
+    height: clamp(430px, 64dvh, 620px);
+  }
+}
+@media (max-width: 560px) {
+  .arena {
+    padding: 12px 10px 10px;
+    border-radius: 20px;
+    height: clamp(420px, 66dvh, 560px);
+  }
+  .hpbar-track {
+    height: 26px;
+  }
+  .hpbar-text {
+    font-size: 16px;
+  }
+  .chip {
+    padding: 5px 10px;
+  }
+  .chip b {
+    font-size: 18px;
+  }
+  .combo {
+    right: 8px;
+    top: 34%;
+  }
+  .skill {
+    min-height: 84px;
+    border-radius: 16px;
+  }
+  .skill-icon {
+    font-size: 30px;
+  }
+  .skill-name {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .ability-bar {
+    gap: 8px;
+  }
+  .tap-hint {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    bottom: 56px;
+  }
+}
