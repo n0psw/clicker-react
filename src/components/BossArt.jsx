@@ -1,34 +1,14 @@
-import { memo } from 'react'
-import SlimeKing from './art/SlimeKing'
-import SkeletonWarrior from './art/SkeletonWarrior'
-import DarkKnight from './art/DarkKnight'
-import FireDemon from './art/FireDemon'
-import IceDragon from './art/IceDragon'
-import ShadowBeast from './art/ShadowBeast'
-import AncientGolem from './art/AncientGolem'
-import DemonLord from './art/DemonLord'
-import VoidTitan from './art/VoidTitan'
-import FinalOverlord from './art/FinalOverlord'
+import { memo, useMemo } from 'react'
+import { bossFrames } from '../pixel/bossSprites'
 
-const ART = {
-  slime: SlimeKing,
-  skeleton: SkeletonWarrior,
-  knight: DarkKnight,
-  fire: FireDemon,
-  ice: IceDragon,
-  shadow: ShadowBeast,
-  golem: AncientGolem,
-  demon: DemonLord,
-  void: VoidTitan,
-  overlord: FinalOverlord,
-}
-
-// Endless-mode bosses reuse the artwork with a shifted hue.
+// Pixel-art boss: two animation frames that blink between each other (CSS steps).
+// Endless-mode bosses reuse the sprite with a hue shift.
 function BossArt({ id, hue = 0, className = '' }) {
-  const Art = ART[id] ?? SlimeKing
+  const [a, b] = useMemo(() => bossFrames(id), [id])
   return (
-    <div className={`boss-art ${className}`} style={hue ? { filter: `hue-rotate(${hue}deg) saturate(1.1)` } : undefined}>
-      <Art />
+    <div className={`boss-art ${className}`} style={hue ? { filter: `hue-rotate(${hue}deg)` } : undefined}>
+      <img className="spr f1" src={a} alt="" draggable={false} />
+      <img className="spr f2" src={b} alt="" draggable={false} />
     </div>
   )
 }
