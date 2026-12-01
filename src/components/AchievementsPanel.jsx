@@ -1,14 +1,12 @@
 import { ACHIEVEMENTS } from '../data/achievements'
-import { killCoins } from '../data/bosses'
 import { fmt } from '../game/format'
 import { achievementDmgPct } from '../game/formulas'
+import { PixelIcon } from './Icons'
 
 export default function AchievementsPanel({ state }) {
   const done = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length
-  const bonus = achievementDmgPct(state.achievements)
-  const loot = killCoins(state.stage)
 
-  // unlocked first, then by closest to completion
+  // unfinished first, closest to completion on top; finished ones sink to the bottom
   const list = [...ACHIEVEMENTS].sort((a, b) => {
     const da = state.achievements[a.id] ? 1 : 0
     const db = state.achievements[b.id] ? 1 : 0
@@ -19,44 +17,37 @@ export default function AchievementsPanel({ state }) {
   return (
     <div className="panel-content">
       <div className="ach-summary">
-        <div>
-          <b>
-            {done} / {ACHIEVEMENTS.length}
-          </b>
-          <small>unlocked</small>
-        </div>
+        <b>
+          {done}/{ACHIEVEMENTS.length}
+        </b>
         <div className="ach-bar">
           <i style={{ width: `${(done / ACHIEVEMENTS.length) * 100}%` }} />
         </div>
-        <div>
-          <b>+{bonus}%</b>
-          <small>bonus damage</small>
-        </div>
+        <span>+{achievementDmgPct(state.achievements)}% DMG</span>
       </div>
 
-      <div className="ach-grid">
+      <div className="cards">
         {list.map((a) => {
           const unlocked = Boolean(state.achievements[a.id])
           const cur = Math.min(a.target, a.stat(state))
           return (
-            <article key={a.id} className={`ach ${unlocked ? 'unlocked' : ''}`}>
-              <div className="ach-icon">{a.icon}</div>
-              <div className="ach-body">
+            <article key={a.id} className={`ach ${unlocked ? 'unlocked' : ''}`} title={`Reward: +${a.reward.dmgPct}% damage and coins`}>
+              <div className="card-icon">
+                <PixelIcon name={a.icon} scale={2} />
+              </div>
+              <div className="card-body">
                 <h3>{a.name}</h3>
-                <p>{a.desc}</p>
+                <p className="card-note">{a.desc}</p>
                 {!unlocked && (
                   <div className="ach-progress">
                     <i style={{ width: `${(cur / a.target) * 100}%` }} />
                     <span>
-                      {fmt(Math.floor(cur))} / {fmt(a.target)}
+                      {fmt(Math.floor(cur))}/{fmt(a.target)}
                     </span>
                   </div>
                 )}
-                <div className="ach-reward">
-                  🎁 {fmt(a.reward.coins * loot)} coins · +{a.reward.dmgPct}% damage
-                </div>
               </div>
-              {unlocked && <span className="ach-check">✓</span>}
+              {unlocked ? <PixelIcon name="check" scale={2} /> : <span className="ach-reward">+{a.reward.dmgPct}%</span>}
             </article>
           )
         })}

@@ -1,18 +1,17 @@
-import { ACHIEVEMENTS } from '../data/achievements'
 import Shop from './Shop'
 import AbilitiesPanel from './AbilitiesPanel'
 import StatsPanel from './StatsPanel'
 import AchievementsPanel from './AchievementsPanel'
+import { PixelIcon } from './Icons'
 
 const TABS = [
-  { id: 'shop', label: 'Shop', icon: '🛒' },
-  { id: 'skills', label: 'Spells', icon: '🔮' },
-  { id: 'stats', label: 'Stats', icon: '📊' },
-  { id: 'trophies', label: 'Trophies', icon: '🏆' },
+  { id: 'shop', label: 'SHOP', icon: 'shop' },
+  { id: 'skills', label: 'SPELLS', icon: 'wand' },
+  { id: 'stats', label: 'STATS', icon: 'chart' },
+  { id: 'trophies', label: 'AWARDS', icon: 'trophy' },
 ]
 
 export default function SidePanel({ tab, onTab, state, actions, hints }) {
-  const done = ACHIEVEMENTS.filter((a) => state.achievements[a.id]).length
   return (
     <aside className="side">
       <nav className="tabs" role="tablist">
@@ -24,10 +23,9 @@ export default function SidePanel({ tab, onTab, state, actions, hints }) {
             className={`tab ${tab === t.id ? 'active' : ''}`}
             onClick={() => onTab(t.id)}
           >
-            <span className="tab-icon">{t.icon}</span>
+            <PixelIcon name={t.icon} scale={2} />
             <span className="tab-label">{t.label}</span>
             {hints[t.id] && <i className="tab-dot" />}
-            {t.id === 'trophies' && <em className="tab-count">{done}</em>}
           </button>
         ))}
       </nav>

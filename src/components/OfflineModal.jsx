@@ -1,38 +1,33 @@
 import Modal from './Modal'
-import { CoinIcon } from './Icons'
+import { CoinIcon, PixelIcon } from './Icons'
 import { fmt, fmtTime, fmtInt } from '../game/format'
-import { OFFLINE_CAP_MS, OFFLINE_EFFICIENCY } from '../game/engine'
 
 export default function OfflineModal({ report, onClose }) {
-  const capped = report.ms > OFFLINE_CAP_MS
   return (
-    <Modal title="Welcome back, Slayer!" onClose={onClose}>
-      <div className="offline">
-        <p className="offline-lead">
-          You were away for <b>{fmtTime(report.ms)}</b>. Your Shadow Familiar kept fighting at {Math.round(OFFLINE_EFFICIENCY * 100)}%
-          strength{capped ? ` (capped at ${fmtTime(OFFLINE_CAP_MS)})` : ''}.
-        </p>
-        <div className="offline-grid">
-          <div>
-            <span className="offline-ic">☠️</span>
-            <b>{fmtInt(report.kills)}</b>
-            <small>bosses slain</small>
-          </div>
-          <div>
-            <CoinIcon size={30} />
-            <b>+{fmt(report.coins)}</b>
-            <small>coins</small>
-          </div>
-          <div>
-            <span className="offline-ic">✦</span>
-            <b>+{fmt(report.xp)}</b>
-            <small>XP{report.levels > 0 ? ` · +${report.levels} lvl` : ''}</small>
-          </div>
+    <Modal title="WELCOME BACK" onClose={onClose}>
+      <p className="offline-lead">
+        Away for <b>{fmtTime(report.ms)}</b>. Your familiar kept fighting.
+      </p>
+      <div className="offline-grid">
+        <div>
+          <PixelIcon name="skull" scale={3} />
+          <b>{fmtInt(report.kills)}</b>
+          <small>bosses</small>
         </div>
-        <button className="btn btn-gold wide" onClick={onClose} autoFocus>
-          Collect rewards
-        </button>
+        <div>
+          <CoinIcon scale={4} />
+          <b>+{fmt(report.coins)}</b>
+          <small>coins</small>
+        </div>
+        <div>
+          <PixelIcon name="star" scale={3} />
+          <b>+{fmt(report.xp)}</b>
+          <small>XP</small>
+        </div>
       </div>
+      <button className="btn btn-gold wide" onClick={onClose} autoFocus>
+        COLLECT
+      </button>
     </Modal>
   )
 }
