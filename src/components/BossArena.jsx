@@ -1,8 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getBoss } from '../data/bosses'
 import { ABILITY_BY_ID } from '../data/abilities'
-import { fmt, fmtPct } from '../game/format'
-import { comboMult } from '../game/formulas'
+import { fmt } from '../game/format'
 import { useGameEvents } from '../hooks/useGame'
 import BossArt from './BossArt'
 import HpBar from './HpBar'
@@ -12,6 +11,8 @@ import ParticleCanvas from './ParticleCanvas'
 import AbilityFX from './AbilityFX'
 import BossIntro from './BossIntro'
 import VictoryScreen from './VictoryScreen'
+import { PixelIcon } from './Icons'
+import { SPRITE } from '../pixel/bossSprites'
 
 const rand = (a, b) => a + Math.random() * (b - a)
 
@@ -21,8 +22,25 @@ export default function BossArena({ state, derived, actions }) {
   const numbersRef = useRef(null)
   const particlesRef = useRef(null)
   const fxRef = useRef(null)
+  const stageRef = useRef(null)
+  const [spriteSize, setSpriteSize] = useState(SPRITE * 6)
   const settingsRef = useRef(state.settings)
   settingsRef.current = state.settings
+
+  // keep the sprite on whole-pixel multiples so every art pixel is the same size
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const measure = () => {
+      const r = el.getBoundingClientRect()
+      const scale = Math.max(3, Math.min(9, Math.floor(Math.min(r.width - 16, r.height - 28) / SPRITE)))
+      setSpriteSize(SPRITE * scale)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   const victory = state.phase === 'victory' ? state.victory : null
   const displayStage = victory ? victory.stage : state.stage
@@ -50,7 +68,7 @@ export default function BossArena({ state, derived, actions }) {
         },
         { transform: 'translate(0,0) scale(1)', filter: 'brightness(1)' },
       ],
-      { duration: strong ? 240 : 130, easing: 'ease-out' },
+      { duration: strong ? 240 : 130, easing: 'steps(3)' },
     )
   }
 
@@ -100,7 +118,7 @@ export default function BossArena({ state, derived, actions }) {
         speed: e.abilityId === 'meteor' ? 520 : 340,
         life: 0.8,
         size: 4.5,
-        shape: 'spark',
+        
       })
     } else {
       particlesRef.current?.burst({
@@ -112,7 +130,7 @@ export default function BossArena({ state, derived, actions }) {
         life: e.crit ? 0.6 : 0.4,
         size: e.crit ? 4 : 3,
         gravity: 800,
-        shape: 'spark',
+        
       })
     }
   }
@@ -123,7 +141,7 @@ export default function BossArena({ state, derived, actions }) {
     const wave = (count, speed, delay) =>
       setTimeout(() => {
         particlesRef.current?.burst({ x: c.x, y: c.y, count, colors, speed, life: 1.1, size: 5, gravity: 420 })
-        particlesRef.current?.burst({ x: c.x, y: c.y, count: count / 2, colors: ['#fff', ...colors], speed: speed * 1.3, life: 0.8, size: 3, shape: 'spark', gravity: 200 })
+        particlesRef.current?.burst({ x: c.x, y: c.y, count: count / 2, colors: ['#fff', ...colors], speed: speed * 1.3, life: 0.8, size: 3,  gravity: 200 })
       }, delay)
     wave(60, 380, 0)
     wave(50, 520, 180)
@@ -150,7 +168,6 @@ export default function BossArena({ state, derived, actions }) {
   }
 
   const phase = state.phase
-  const comboBonus = comboMult(state.combo) - 1
   const style = {
     '--bg-top': theme.bgTop,
     '--bg-bottom': theme.bgBottom,
@@ -160,34 +177,35 @@ export default function BossArena({ state, derived, actions }) {
   return (
     <section
       ref={arenaRef}
-      className={`arena phase-${phase} ${boss.isFinal ? 'is-final' : ''} ${boss.endless ? 'is-endless' : ''}`}
+      className={`arena phase-${phase} ${boss.isFinal ? 'is-final' : ''}`}
       style={style}
       onPointerDown={handlePointerDown}
       onContextMenu={(e) => e.preventDefault()}
       aria-label={`Attack ${boss.displayName}. Click or tap anywhere in this area.`}
     >
       <div className="arena-bg" />
-      <div className="arena-rays" />
       <div className="arena-floor" />
 
       <header className="boss-plate">
-        <div className="boss-level">
-          <span>LV {boss.level}</span>
-          {boss.endless && <em>ENDLESS</em>}
-          {boss.isFinal && <em className="final-tag">FINAL BOSS</em>}
-        </div>
         <h2 className="boss-name">{boss.displayName}</h2>
-        <p className="boss-title">{boss.title}</p>
+        <p className="boss-level">
+          LV {boss.level}
+          {boss.isFinal && <em>FINAL</em>}
+          {boss.endless && <em>ENDLESS</em>}
+        </p>
       </header>
 
       <div className="boss-hp">
-        <HpBar key={displayStage} hp={victory ? 0 : state.bossHp} max={boss.maxHp} color={theme.glow} />
+        <HpBar key={displayStage} hp={victory ? 0 : state.bossHp} max={boss.maxHp} />
       </div>
 
-      <div className="boss-stage">
-        <div key={displayStage} className={`boss-slot ${phase === 'intro' ? 'enter' : ''} ${victory ? 'dying' : ''}`}>
+      <div className="boss-stage" ref={stageRef}>
+        <div
+          key={displayStage}
+          className={`boss-slot ${phase === 'intro' ? 'enter' : ''} ${victory ? 'dying' : ''}`}
+          style={{ width: spriteSize, height: spriteSize }}
+        >
           <div className="boss-hit" ref={hitRef}>
-            <div className="boss-aura" />
             <BossArt id={boss.id} hue={boss.hue} className="boss-bob" />
           </div>
         </div>
@@ -202,26 +220,19 @@ export default function BossArena({ state, derived, actions }) {
       {victory && <VictoryScreen victory={victory} onNext={actions.nextBoss} />}
 
       <footer className="arena-stats">
-        <div className="chip" title="Damage per click">
-          <span className="chip-ic">⚔️</span>
-          <b>{fmt(Math.round(derived.clickDmg * (1 + comboBonus)))}</b>
-          <small>/ click</small>
-        </div>
-        <div className="chip" title="Automatic damage per second (including crits)">
-          <span className="chip-ic">👻</span>
-          <b>{fmt(Math.round(derived.autoDps))}</b>
-          <small>DPS</small>
-        </div>
-        <div className="chip" title="Critical hit chance and multiplier">
-          <span className="chip-ic">💥</span>
-          <b>{fmtPct(derived.critChance)}</b>
-          <small>×{derived.critMult.toFixed(2)}</small>
-        </div>
+        <span title="Damage per click">
+          <PixelIcon name="sword" scale={2} />
+          {fmt(Math.round(derived.clickDmg))}
+        </span>
+        {derived.autoDps > 0 && (
+          <span title="Automatic damage per second">
+            <PixelIcon name="ghost" scale={2} />
+            {fmt(Math.round(derived.autoDps))}/s
+          </span>
+        )}
       </footer>
 
-      {state.stats.totalClicks < 12 && phase === 'fight' && (
-        <div className="tap-hint">⚔ CLICK / TAP THE BOSS · or press SPACE ⚔</div>
-      )}
+      {state.stats.totalClicks < 12 && phase === 'fight' && <div className="tap-hint">TAP THE BOSS!</div>}
     </section>
   )
 }

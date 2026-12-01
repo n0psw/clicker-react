@@ -8,7 +8,6 @@ import TopBar from './components/TopBar'
 import BossArena from './components/BossArena'
 import AbilityBar from './components/AbilityBar'
 import SidePanel from './components/SidePanel'
-import Embers from './components/Embers'
 import Toasts from './components/Toasts'
 import SettingsModal from './components/SettingsModal'
 import OfflineModal from './components/OfflineModal'
@@ -138,12 +137,7 @@ function Game({ state, actions, offline }) {
 
   return (
     <div className="app" ref={rootRef} onPointerDownCapture={unlockAudio}>
-      <Embers />
-      <TopBar
-        state={state}
-        onSettings={() => setSettingsOpen(true)}
-        onToggleSound={() => actions.updateSettings({ muted: !state.settings.muted })}
-      />
+      <TopBar state={state} onSettings={() => setSettingsOpen(true)} />
 
       <main className="layout">
         <div className="main-col">
