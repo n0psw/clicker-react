@@ -32,7 +32,6 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(_, ref) {
       last = now
       ctx.setTransform(dims.dpr, 0, 0, dims.dpr, 0, 0)
       ctx.clearRect(0, 0, dims.w, dims.h)
-      ctx.globalCompositeOperation = 'lighter'
 
       const arr = particles.current
       let w = 0
@@ -48,25 +47,17 @@ const ParticleCanvas = forwardRef(function ParticleCanvas(_, ref) {
         p.x += p.vx * dt
         p.y += p.vy * dt
 
-        ctx.globalAlpha = Math.max(0, 1 - t * t)
-        if (p.shape === 'spark') {
-          ctx.strokeStyle = p.color
-          ctx.lineWidth = Math.max(0.8, p.size * (1 - t))
-          ctx.lineCap = 'round'
-          ctx.beginPath()
-          ctx.moveTo(p.x, p.y)
-          ctx.lineTo(p.x - p.vx * 0.04, p.y - p.vy * 0.04)
-          ctx.stroke()
-        } else {
-          ctx.fillStyle = p.color
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, Math.max(0.5, p.size * (1 - t * 0.6)), 0, Math.PI * 2)
-          ctx.fill()
+        // chunky square pixels on a 4px grid that shrink and blink out
+        const size = Math.max(4, Math.round((p.size * (1 - t * 0.7)) / 4) * 4)
+        if (t > 0.7 && Math.floor(p.age * 30) % 2 === 0) {
+          arr[w++] = p
+          continue
         }
+        ctx.fillStyle = p.color
+        ctx.fillRect(Math.round(p.x / 4) * 4, Math.round(p.y / 4) * 4, size, size)
         arr[w++] = p
       }
       arr.length = w
-      ctx.globalAlpha = 1
 
       if (w > 0) raf = requestAnimationFrame(frame)
       else {

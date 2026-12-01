@@ -1,4 +1,5 @@
 import { forwardRef, useImperativeHandle, useRef, useState } from 'react'
+import { fireballSprite, meteorSprite, ringSprite } from '../pixel/fx'
 
 function makeBolt() {
   // jagged lightning path from the top of the arena to the boss (viewBox 0..100)
@@ -10,7 +11,7 @@ function makeBolt() {
     const t = i / steps
     const y = -4 + t * 58
     const x = startX + (endX - startX) * t + (i === 0 || i === steps ? 0 : (Math.random() - 0.5) * 12)
-    pts.push(`${x.toFixed(1)},${y.toFixed(1)}`)
+    pts.push(`${Math.round(x / 3) * 3},${Math.round(y / 3) * 3}`)
   }
   return pts.join(' ')
 }
@@ -39,8 +40,8 @@ const AbilityFX = forwardRef(function AbilityFX(_, ref) {
         if (it.id === 'fire') {
           return (
             <div key={it.key} className="fx-group">
-              <i className="fx-fireball" />
-              <i className="fx-fire-ring" />
+              <img className="fx-fireball px" src={fireballSprite()} alt="" />
+              <img className="fx-fire-ring px" src={ringSprite()} alt="" />
               <i className="fx-flash fx-flash-fire" />
             </div>
           )
@@ -49,7 +50,7 @@ const AbilityFX = forwardRef(function AbilityFX(_, ref) {
           return (
             <div key={it.key} className="fx-group">
               <i className="fx-storm" />
-              <svg className="fx-bolts" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <svg className="fx-bolts" viewBox="0 0 100 100" preserveAspectRatio="none" shapeRendering="crispEdges">
                 {it.bolts.map((pts, i) => (
                   <g key={i} className="fx-bolt" style={{ animationDelay: `${i * it.interval}ms` }}>
                     <polyline points={pts} className="bolt-glow" />
@@ -65,9 +66,9 @@ const AbilityFX = forwardRef(function AbilityFX(_, ref) {
         }
         return (
           <div key={it.key} className="fx-group">
-            <i className="fx-meteor" />
-            <i className="fx-impact" />
-            <i className="fx-impact fx-impact-2" />
+            <img className="fx-meteor px" src={meteorSprite()} alt="" />
+            <img className="fx-impact px" src={ringSprite()} alt="" />
+            <img className="fx-impact fx-impact-2 px" src={ringSprite()} alt="" />
             <i className="fx-flash fx-flash-meteor" />
           </div>
         )
